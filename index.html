@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>掌龙算法量化动态函数演算模型计算器</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #0a2540;    /* 深蓝主色（金融稳重感） */
+            --primary-gold: #d4af37;     /* 金色辅助色（高端标识） */
+            --accent-blue: #1e3a8a;      /* 强调蓝 */
+            --light-bg: #f5f7fa;         /* 浅灰背景 */
+            --white: #ffffff;            /* 纯白 */
+            --text-dark: #333333;        /* 正文深灰 */
+            --text-light: #666666;       /* 辅助灰 */
+            --success: #10b981;          /* 成功绿（用于汇总） */
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            background: linear-gradient(135deg, #f0f2f5 0%, #e4e7eb 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            background-color: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            padding: 40px;
+            margin: 0 auto 30px;
+            max-width: 1200px;
+            border-top: 4px solid var(--primary-gold); /* 金色顶边 */
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        h1 {
+            color: var(--primary-dark);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        h1:after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: var(--primary-gold);
+        }
+        
+        .subtitle {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            margin-top: 20px;
+        }
+        
+        .contact-bar {
+            background: var(--primary-dark);
+            color: var(--white);
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin: 20px auto;
+            max-width: 500px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        .contact-bar i {
+            color: var(--primary-gold);
+            margin-right: 8px;
+        }
+        
+        .formula {
+            background: linear-gradient(to right, #f8f9fa, #e9ecef);
+            border-left: 4px solid var(--primary-gold);
+            padding: 20px;
+            margin: 25px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            color: var(--primary-dark);
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .input-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+        
+        .input-group {
+            margin-bottom: 5px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            font-size: 1rem;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+        
+        input[type="number"]:focus {
+            border-color: var(--primary-gold);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+            outline: none;
+            background: var(--white);
+        }
+        
+        .btn-calculate {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--accent-blue) 100%);
+            color: var(--white);
+            border: none;
+            padding: 16px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 15px;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(26, 58, 95, 0.2);
+        }
+        
+        .btn-calculate:hover {
+            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--primary-dark) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(26, 58, 95, 0.3);
+        }
+        
+        .results {
+            margin-top: 40px;
+            overflow-x: auto;
+        }
+        
+        h2 {
+            color: var(--primary-dark);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            font-size: 1.5rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: var(--primary-dark);
+            color: var(--white);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        tr:hover {
+            background-color: #f1f8ff;
+        }
+        
+        .value-cell {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+        
+        .sum-cell {
+            background-color: rgba(212, 175, 55, 0.1);
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+        
+        .summary-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border-left: 4px solid var(--primary-gold);
+        }
+        
+        .summary-card p {
+            margin: 12px 0;
+            font-size: 1.05rem;
+        }
+        
+        .highlight {
+            color: var(--primary-gold);
+            font-weight: 700;
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-weight: 600;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #fdf2f2;
+            border-radius: 8px;
+            border-left: 4px solid #e74c3c;
+            display: none;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            padding: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .input-section {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            th, td {
+                padding: 12px 10px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>掌龙算法量化动态函数演算模型计算器</h1>
+            <p class="subtitle">专业级动态递推函数量化分析工具 · 精准演算 · 风险可控</p>
+            
+            <!-- 联系信息栏（已更新邮箱） -->
+            <div class="contact-bar">
+                <i class="fas fa-phone-alt"></i> 业务咨询：13625016501 阿雄
+                <i class="fas fa-envelope" style="margin-left: 20px;"></i> 邮箱：422406246@qq.com
+            </div>
+        </div>
+        
+        <div class="formula">
+            核心演算模型：Aₙ = Aₙ₋₁ × <span id="multiplier-display">1.30</span> + <span id="constant-display">0.01</span><br>
+            注：每步结果四舍五入保留两位小数，Sₙ 为前 n 项累加和（量化净值曲线）
+        </div>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <label for="a1"><i class="fas fa-seedling"></i> 初始本金 A₁</label>
+                <input type="number" id="a1" step="0.01" min="0.01" max="100" value="0.01">
+                <small>建议范围：0.01 ~ 100（单位：万元/基准单位）</small>
+            </div>
+            
+            <div class="input-group">
+                <label for="multiplier"><i class="fas fa-chart-line"></i> 增长倍数</label>
+                <input type="number" id="multiplier" step="0.01" min="0.1" max="10" value="1.30">
+                <small>策略收益率乘数（如1.3=30%单期增长）</small>
+            </div>
+            
+            <div class="input-group">
+                <label for="constant"><i class="fas fa-plus-circle"></i> 固定注入额</label>
+                <input type="number" id="constant" step="0.01" min="-10" max="10" value="0.01">
+                <small>每期追加/赎回金额（负数为赎回）</small>
+            </div>
+            
+            <div class="input-group">
+                <label for="n"><i class="fas fa-list-ol"></i> 演算期数 N</label>
+                <input type="number" id="n" step="1" min="1" max="50" value="17">
+                <small>量化周期（1 ~ 50期）</small>
+            </div>
+        </div>
+        
+        <button id="calculate-btn" class="btn-calculate">
+            <i class="fas fa-calculator"></i> 启动量化演算
+        </button>
+        
+        <div class="error" id="error-message"></div>
+        
+        <div class="results" id="results-section" style="display: none;">
+            <h2><i class="fas fa-chart-bar"></i> 演算结果</h2>
+            <div id="results-container"></div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>掌龙算法量化实验室 © 2025 版权所有 | 风险提示：历史演算不代表未来收益，投资需谨慎</p>
+        <p>服务热线：<span class="highlight">13625016501 阿雄</span> | 专业定制量化策略模型</p>
+        <p>邮箱：<span class="highlight">422406246@qq.com</span>（业务合作/技术支持）</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM元素
+            const a1Input = document.getElementById('a1');
+            const multiplierInput = document.getElementById('multiplier');
+            const constantInput = document.getElementById('constant');
+            const nInput = document.getElementById('n');
+            const calculateBtn = document.getElementById('calculate-btn');
+            const resultsSection = document.getElementById('results-section');
+            const resultsContainer = document.getElementById('results-container');
+            const errorMessage = document.getElementById('error-message');
+            const multiplierDisplay = document.getElementById('multiplier-display');
+            const constantDisplay = document.getElementById('constant-display');
+            
+            // 动态更新公式显示
+            multiplierInput.addEventListener('input', updateFormulaDisplay);
+            constantInput.addEventListener('input', updateFormulaDisplay);
+            
+            // 初始更新公式
+            updateFormulaDisplay();
+            
+            // 计算按钮事件
+            calculateBtn.addEventListener('click', calculateSequence);
+            
+            // 页面加载时自动计算一次
+            calculateSequence();
+            
+            // 更新公式显示
+            function updateFormulaDisplay() {
+                const multiplier = parseFloat(multiplierInput.value) || 1.30;
+                const constant = parseFloat(constantInput.value) || 0.01;
+                multiplierDisplay.textContent = multiplier.toFixed(2);
+                constantDisplay.textContent = constant.toFixed(2);
+            }
+            
+            // 主计算函数
+            function calculateSequence() {
+                // 获取输入
+                const a1 = parseFloat(a1Input.value);
+                const multiplier = parseFloat(multiplierInput.value);
+                const constant = parseFloat(constantInput.value);
+                const n = parseInt(nInput.value);
+                
+                // 验证输入
+                if (isNaN(a1) || isNaN(multiplier) || isNaN(constant) || isNaN(n)) {
+                    showError("请输入有效的数值参数");
+                    return;
+                }
+                if (a1 < 0.01 || a1 > 100) {
+                    showError("初始本金 A₁ 需在 0.01 ~ 100 之间");
+                    return;
+                }
+                if (multiplier < 0.1 || multiplier > 10) {
+                    showError("增长倍数需在 0.1 ~ 10 之间");
+                    return;
+                }
+                if (constant < -10 || constant > 10) {
+                    showError("固定注入额需在 -10 ~ 10 之间");
+                    return;
+                }
+                if (n < 1 || n > 50) {
+                    showError("演算期数 N 需在 1 ~ 50 之间");
+                    return;
+                }
+                
+                hideError();
+                
+                // 执行演算
+                const {A, S} = calculateRecursiveSequence(a1, multiplier, constant, n);
+                
+                // 显示结果
+                displayResults(a1, multiplier, constant, n, A, S);
+                resultsSection.style.display = 'block';
+            }
+            
+            // 递推演算核心
+            function calculateRecursiveSequence(a1, multiplier, constant, n) {
+                const A = [roundToTwo(a1)];
+                const S = [roundToTwo(a1)];
+                let current = a1;
+                
+                for (let i = 1; i < n; i++) {
+                    current = roundToTwo(current * multiplier + constant);
+                    A.push(current);
+                    S.push(roundToTwo(S[i-1] + current));
+                }
+                return {A, S};
+            }
+            
+            // 四舍五入工具（防精度丢失）
+            function roundToTwo(num) {
+                return Math.round((num + Number.EPSILON) * 100) / 100;
+            }
+            
+            // 显示结果
+            function displayResults(a1, multiplier, constant, n, A, S) {
+                // 参数面板
+                let html = `
+                    <div style="margin-bottom: 25px; padding: 20px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 10px;">
+                        <p><strong>演算参数：</strong> 初始本金 A₁=${a1.toFixed(2)} | 增长倍数=${multiplier.toFixed(2)} | 固定注入额=${constant.toFixed(2)} | 演算期数=${n}</p>
+                        <p><strong>模型公式：</strong> Aₙ = Aₙ₋₁ × ${multiplier.toFixed(2)} + ${constant.toFixed(2)}</p>
+                    </div>
+                `;
+                
+                // 结果表格
+                html += '<table><thead><tr><th>期数</th>';
+                for (let i = 1; i <= n; i++) html += `<th>${i}</th>`;
+                html += '</tr></thead><tbody>';
+                
+                // Aₙ行
+                html += '<tr><td><strong>Aₙ（当期值）</strong></td>';
+                A.forEach(val => html += `<td class="value-cell">${val.toFixed(2)}</td>`);
+                html += '</tr>';
+                
+                // Sₙ行
+                html += '<tr><td><strong>Sₙ（累计净值）</strong></td>';
+                S.forEach(val => html += `<td class="value-cell sum-cell">${val.toFixed(2)}</td>`);
+                html += '</tr></tbody></table>';
+                
+                // 汇总卡片
+                html += `
+                    <div class="summary-card">
+                        <p><i class="fas fa-trophy"></i> <strong>演算汇总：</strong></p>
+                        <p>末期值 A${n} = <span class="highlight">${A[n-1].toFixed(2)}</span> | 累计净值 S${n} = <span class="highlight">${S[n-1].toFixed(2)}</span></p>
+                        <p>总增长率 = <span class="highlight">${((S[n-1]/a1 - 1)*100).toFixed(2)}%</span> | 平均每期增长 = <span class="highlight">${((Math.pow(S[n-1]/a1, 1/n)-1)*100).toFixed(2)}%</span></p>
+                        <p>峰值 Aₙ = ${Math.max(...A).toFixed(2)}（第${A.indexOf(Math.max(...A))+1}期） | 谷值 Aₙ = ${Math.min(...A).toFixed(2)}（第${A.indexOf(Math.min(...A))+1}期）</p>
+                    </div>
+                `;
+                
+                resultsContainer.innerHTML = html;
+            }
+            
+            // 错误提示
+            function showError(msg) {
+                errorMessage.textContent = msg;
+                errorMessage.style.display = 'block';
+                resultsSection.style.display = 'none';
+            }
+            
+            function hideError() {
+                errorMessage.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
